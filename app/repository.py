@@ -11,6 +11,7 @@ from __future__ import annotations
 import sqlite3
 
 from .models import RecordIn, make_group_key
+from .question_check import sync_question_summaries
 
 
 def _decrement_bucket(
@@ -85,6 +86,10 @@ def upsert_record(conn: sqlite3.Connection, record: RecordIn) -> dict[str, objec
         ),
     )
     _increment_bucket(conn, record.paper, group_key, record.total_score)
+
+    # 已开放（ready）的题项核查摘要与本次录分/更正同事务增量生效；
+    # 未回填的题目跳过，留待回填时从 score_summary 重建。
+    sync_question_summaries(conn, record, old)
 
     return {
         "exam_id": record.exam_id,

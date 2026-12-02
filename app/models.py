@@ -81,3 +81,33 @@ class TrialIn(BaseModel):
         if not any(g.reference_count > 0 for g in self.reference_groups):
             raise ValueError("参考人群总人数必须大于 0")
         return self
+
+
+class QuestionCheckIn(BaseModel):
+    """题项核查查询请求（POST 别名；GET 用同名查询参数 min_samples）。
+
+    每卷最低样本数为正整数；同时接受 min_samples 与 min_samples_per_paper
+    两种字段名，二者若同时给出必须一致。
+    """
+
+    min_samples: Annotated[int | None, Field(ge=1)] = None
+    min_samples_per_paper: Annotated[int | None, Field(ge=1)] = None
+
+    @model_validator(mode="after")
+    def _require_threshold(self) -> "QuestionCheckIn":
+        if self.min_samples is None and self.min_samples_per_paper is None:
+            raise ValueError("必须提供 min_samples（每卷最低样本数，正整数）")
+        if (
+            self.min_samples is not None
+            and self.min_samples_per_paper is not None
+            and self.min_samples != self.min_samples_per_paper
+        ):
+            raise ValueError("min_samples 与 min_samples_per_paper 必须一致")
+        return self
+
+    def threshold(self) -> int:
+        return (
+            self.min_samples
+            if self.min_samples is not None
+            else int(self.min_samples_per_paper)  # type: ignore[arg-type]
+        )
