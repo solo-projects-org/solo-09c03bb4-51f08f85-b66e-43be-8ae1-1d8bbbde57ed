@@ -1,0 +1,10 @@
+# 本地试跑产物
+.pylibs/
+.venv/
+run-data/
+__pycache__/
+*.pyc
+*.db
+*.db-wal
+*.db-shm
+.pytest_cache/

@@ -1,0 +1,11 @@
+.git
+.venv
+.pylibs
+run-data
+tests
+pytest.ini
+__pycache__
+*.pyc
+*.db
+*.db-wal
+*.db-shm

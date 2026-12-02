@@ -1,0 +1,7 @@
+{
+  "paper_a_cutoff": 100,
+  "reference_groups": [
+    {"common_scores": {"q1": 60}, "reference_count": 1000},
+    {"common_scores": {"q1": 90}, "reference_count": 2000}
+  ]
+}
